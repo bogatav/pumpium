@@ -30,18 +30,20 @@
 
     if (dom.btnStart) {
       dom.btnStart.addEventListener('click', async () => {
-        if (!window.appiumApi || isRunning) return;
+        if (!window.appiumApi || isRunning || dom.btnStart.disabled) return;
+        dom.btnStart.disabled = true;
         log.clearLog();
         try {
           const result = await window.appiumApi.start(getStartConfig(), tabId);
           if (result && result.ok) {
             isRunning = true;
-            dom.btnStart.disabled = true;
             if (dom.btnStop) dom.btnStop.disabled = false;
           } else {
+            dom.btnStart.disabled = false;
             log.addLogLine(U.t('error.prefix') + (result && result.error || U.t('error.startFailed')), true);
           }
         } catch (err) {
+          dom.btnStart.disabled = false;
           log.addLogLine(U.t('error.prefix') + (err && err.message || U.t('error.startFailed')), true);
         }
       });

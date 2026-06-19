@@ -1,11 +1,24 @@
 const system = require('../system');
-const { buildArgs } = require('../appiumArgs');
+const { buildArgs, validateConfig } = require('../appiumArgs');
+
+const NPX = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 
 function pipeStreamToLog(stream, isStderr, sendLog) {
   stream.setEncoding('utf8');
+  let buf = '';
   stream.on('data', (chunk) => {
-    String(chunk).split('\n').filter(Boolean).forEach((line) => sendLog(line, isStderr));
+    buf += chunk;
+    const lastNl = buf.lastIndexOf('\n');
+    if (lastNl === -1) return;
+    const complete = buf.slice(0, lastNl);
+    buf = buf.slice(lastNl + 1);
+    complete.split('\n').forEach((line) => { if (line) sendLog(line, isStderr); });
   });
+  stream.on('end', () => {
+    if (buf) sendLog(buf, isStderr);
+    buf = '';
+  });
+  stream.on('error', (err) => { if (err) sendLog('Log stream error: ' + err.message, true); });
 }
 
 function attachProcessHandlers(proc, callbacks) {
@@ -19,10 +32,14 @@ function stopProcess(proc, notifyStopped) {
 }
 
 function start(config, sendLog, callbacks) {
-  const args = buildArgs(config);
-  sendLog('Running with params: npx appium ' + args.join(' '), false);
   try {
-    const proc = system.spawnProcess('npx', ['appium', ...args], { shell: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    validateConfig(config);
+    const args = buildArgs(config);
+    sendLog('Running: npx appium ' + args.join(' '), false);
+    const proc = system.spawnProcess(NPX, ['appium', ...args], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
     pipeStreamToLog(proc.stdout, false, sendLog);
     pipeStreamToLog(proc.stderr, true, sendLog);
     attachProcessHandlers(proc, callbacks);

@@ -19,7 +19,7 @@
         const result = await window.appiumApi.checkRunning();
         detectedProcesses = result.processes || [];
         setState(result.found ? 'detected' : 'not-detected');
-      } catch (e) {
+      } catch {
         setState('not-detected');
         detectedProcesses = [];
       }
@@ -43,13 +43,17 @@
       dom.appiumModal.classList.add('hidden');
       dom.appiumModal.setAttribute('aria-hidden', 'true');
       if (dom.btnAppiumStatus) dom.btnAppiumStatus.focus();
+      runCheck();
     }
 
     if (dom.btnAppiumStatus) {
       runCheck();
       dom.btnAppiumStatus.addEventListener('click', () => {
-        if (dom.btnAppiumStatus.getAttribute('data-state') === 'detected') openModal();
+        const state = dom.btnAppiumStatus.getAttribute('data-state');
+        if (state === 'detected') openModal();
+        else if (state === 'not-detected') runCheck();
       });
+      window.addEventListener('focus', runCheck);
     }
     if (dom.appiumModal) {
       dom.appiumModal.addEventListener('click', (e) => {

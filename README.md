@@ -41,7 +41,7 @@ npm start
 
 - **macOS** (single DMG for Apple Silicon and Intel):  
   `npm run build:mac`  
-  Output: `dist/Pumpium-1.0.0.dmg` — open it and drag the app to Applications.
+  Output: `dist/Pumpium-0.0.1.dmg` (version follows `package.json`) — open it and drag the app to Applications.
 
 - **Windows 10/11**:  
   `npm run build:win` — installer + portable .exe in `dist/`. Portable only: `npm run build:win:portable`.

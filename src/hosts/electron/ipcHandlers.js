@@ -46,7 +46,7 @@ function registerIpcHandlers(ipcMain, ctx) {
       if (!entry) return { ok: true };
       appiumProcesses.delete(port);
       tabIdToPort.delete(tabId);
-      appiumRunner.stopProcess(entry.process, () => notifyStoppedForTab(tabId));
+      appiumRunner.stopProcess(entry.process);
       return { ok: true };
     } catch (err) {
       console.error('appium:stop', err);
@@ -56,7 +56,7 @@ function registerIpcHandlers(ipcMain, ctx) {
 
   ipcMain.handle('appium:checkRunning', () => {
     try {
-      return appiumDetector.getRunningAppiumProcesses();
+      return appiumDetector.getRunningAppiumProcesses([process.pid]);
     } catch (err) {
       console.error('appium:checkRunning', err);
       return { found: false, processes: [] };

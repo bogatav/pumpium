@@ -45,6 +45,9 @@
       if (panelRefs.logSearchClose) panelRefs.logSearchClose.addEventListener('click', function () { log.closeSearch(); });
     }
 
+    if (panelRefs.logWarnOk) panelRefs.logWarnOk.addEventListener('click', function () { log.dismissWarn(); });
+    if (panelRefs.logWarnClear) panelRefs.logWarnClear.addEventListener('click', function () { log.clearLog(); });
+
     if (typeof applyI18nToPanel === 'function') applyI18nToPanel(panelEl);
 
     return { panelEl: panelEl, log: log, form: form };

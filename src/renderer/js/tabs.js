@@ -30,8 +30,10 @@
       if (!tab) return;
       activeTabId = id;
       tabs.forEach(function (t) {
-        t.panelEl.classList.toggle('tab-panel-active', t.id === id);
-        t.pillEl.classList.toggle('tab-pill-active', t.id === id);
+        const active = t.id === id;
+        t.panelEl.classList.toggle('tab-panel-active', active);
+        t.pillEl.classList.toggle('tab-pill-active', active);
+        t.pillEl.setAttribute('aria-selected', active ? 'true' : 'false');
       });
       if (dom.panelHeading) {
         dom.panelHeading.textContent = tab.type === C.TAB_LOCAL
@@ -152,6 +154,7 @@
         if (activeTabId) switchToTab(activeTabId);
         else if (dom.panelHeading) dom.panelHeading.textContent = '';
       }
+      updatePanelHeadings();
     }
 
     function applyTabState(tab, state) {

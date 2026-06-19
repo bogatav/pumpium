@@ -1,12 +1,13 @@
 const system = require('../system');
 
-const APPIUM_PATTERN = /appium/i;
+const APPIUM_PATTERN = /(?:^|[\s/\\])appium(?:$|[\s/\\"'])/i;
 const MAX_NAME_LEN = 80;
 
-function getRunningAppiumProcesses() {
+function getRunningAppiumProcesses(excludePids) {
+  const exclude = new Set(Array.isArray(excludePids) ? excludePids : []);
   return system.getProcessList().then((list) => {
     const processes = list
-      .filter((p) => APPIUM_PATTERN.test(p.commandLine))
+      .filter((p) => !exclude.has(p.pid) && APPIUM_PATTERN.test(p.commandLine))
       .map((p) => ({ pid: p.pid, name: (p.commandLine || '').trim().slice(0, MAX_NAME_LEN) }));
     return { found: processes.length > 0, processes };
   });

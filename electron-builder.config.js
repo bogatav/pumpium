@@ -18,6 +18,15 @@ module.exports = {
     output: 'dist',
   },
 
+  files: [
+    'src/**/*',
+    'package.json',
+    '!**/.DS_Store',
+    '!**/Thumbs.db',
+    '!**/*.log',
+    '!pumpium-settings.json',
+  ],
+
   // macOS: single universal build (Apple Silicon + Intel). Remove --universal in build:mac for separate DMGs.
   mac: {
     category: 'public.app-category.developer-tools',

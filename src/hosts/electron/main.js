@@ -10,6 +10,8 @@ const { registerIpcHandlers } = require('./ipcHandlers');
 
 let mainWindow = null;
 let isQuitting = false;
+let isClosing = false;
+let forceQuitTimer = null;
 const appiumProcesses = new Map();
 const tabIdToPort = new Map();
 
@@ -56,8 +58,19 @@ function stopAllAppium() {
   });
 }
 
+function finishQuit() {
+  if (forceQuitTimer) { clearTimeout(forceQuitTimer); forceQuitTimer = null; }
+  isQuitting = true;
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.destroy();
+  else app.quit();
+}
+
 function requestStateAndClose() {
+  if (isClosing || isQuitting) return;
   if (!mainWindow || mainWindow.isDestroyed()) return;
+  isClosing = true;
+  // Fallback: if the renderer never replies with its state, force-quit anyway.
+  forceQuitTimer = setTimeout(finishQuit, 2000);
   stopAllAppium().then(() => {
     if (mainWindow && !mainWindow.isDestroyed()) {
       mainWindow.webContents.send('appium:requestState');
@@ -73,9 +86,7 @@ registerIpcHandlers(ipcMain, {
   sendLogToTab,
   notifyStoppedForTab,
   onStateReceived() {
-    isQuitting = true;
-    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.destroy();
-    else app.quit();
+    finishQuit();
   },
 });
 
@@ -96,6 +107,9 @@ function createWindow() {
       preload: getPreloadPath(),
     },
   });
+
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  mainWindow.webContents.on('will-navigate', (e) => e.preventDefault());
 
   mainWindow.loadFile(getRendererPath('html/index.html'));
   mainWindow.webContents.on('did-finish-load', () => {

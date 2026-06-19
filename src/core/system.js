@@ -27,7 +27,7 @@ function getProcessList() {
 
 function getProcessListUnix() {
   return new Promise((resolve) => {
-    const proc = spawnProcess('ps', ['-eo', 'pid,args'], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const proc = spawnProcess('ps', ['-ww', '-eo', 'pid,args'], { stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
     proc.stdout.setEncoding('utf8');
     proc.stdout.on('data', (chunk) => { out += chunk; });

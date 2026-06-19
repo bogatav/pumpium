@@ -11,6 +11,7 @@ module.exports = {
   webPreferences: {
     contextIsolation: true,
     nodeIntegration: false,
+    sandbox: true,
   },
   appium: {
     defaultPort: defaults.DEFAULT_PORT,

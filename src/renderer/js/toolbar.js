@@ -14,7 +14,7 @@
           root.style.setProperty('--' + key, theme[key]);
         }
       }
-      try { localStorage.setItem(C.THEME_STORAGE_KEY, themeId); } catch (e) {}
+      try { localStorage.setItem(C.THEME_STORAGE_KEY, themeId); } catch {}
     }
 
     function bindLanguageDropdown() {
